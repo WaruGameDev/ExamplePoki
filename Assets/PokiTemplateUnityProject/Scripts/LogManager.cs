@@ -7,8 +7,8 @@ public class LogManager : MonoBehaviour
 {
     public static LogManager instance;
     public TextMeshProUGUI logText; // Reference to the TextMeshProUGUI component
+    [SerializeField] private int maxLogMessages = 10; // Maximum number of log messages
     private Queue<string> logMessages = new Queue<string>(); // Queue to store log messages
-    private int maxLogMessages = 10; // Maximum number of log messages
 
     private void Awake()
     {
@@ -24,8 +24,11 @@ public class LogManager : MonoBehaviour
     // Method to add a message to the log
     public void AddLogMessage(string message)
     {
-        // If there are more than 10 messages, remove the oldest one
-        if (logMessages.Count >= maxLogMessages)
+        // Mirror the message in the browser console / editor console as well
+        Debug.Log(message);
+
+        // If there are more messages than the limit, remove the oldest one
+        while (logMessages.Count >= Mathf.Max(1, maxLogMessages))
         {
             logMessages.Dequeue();
         }
@@ -40,6 +43,11 @@ public class LogManager : MonoBehaviour
     // Updates the TextMeshProUGUI component with the current messages
     private void UpdateLogText()
     {
+        if (logText == null)
+        {
+            return;
+        }
+
         logText.text = string.Join("\n", logMessages.ToArray());
     }
 }
